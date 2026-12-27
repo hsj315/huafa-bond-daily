@@ -140,18 +140,18 @@ function mobileCards(mountId, rows, vmin, vmax, pal, fmt, extra, withCat){
   mount.innerHTML=html;
   mount.querySelectorAll('.mcard').forEach(el=>el.onclick=()=>{
     const r=rows[+el.dataset.idx];
-    line(mountId==='priceMobile'?'priceLine':'contLine', r.name+extra(r), D.days, r.vals, mountId==='priceMobile'?2:0);
+    line(mountId==='priceMobile'?'priceLine':'contLine', r.name+extra(r), D.days, r.vals, 0);
   });
 }
 if(MOB){
   document.getElementById('priceWrap').style.display='none';
   document.getElementById('contWrap').style.display='none';
-  mobileCards('priceMobile', D.price, 25, 105, C_PRICE, v=>v.toFixed(2), r=>'（'+r.tag+' · '+r.tenor+'）', false);
+  mobileCards('priceMobile', D.price, 25, 105, C_PRICE, v=>Math.round(v), r=>'（'+r.tag+' · '+r.tenor+'）', false);
   mobileCards('contMobile', D.cont, -20, 250, C_RED, v=>Math.round(v)+'bp', r=>'', true);
 
 } else {
-heat('priceHeat', D.price, 25, 105, v=>v.toFixed(2),
-  r=>line('priceLine', r.name+'（'+r.tag+' · '+r.tenor+'）最低净价', D.days, r.vals, 2), null, C_PRICE, 210);
+heat('priceHeat', D.price, 25, 105, v=>Math.round(v),
+  r=>line('priceLine', r.name+'（'+r.tag+' · '+r.tenor+'）最低净价', D.days, r.vals, 0), null, C_PRICE, 210);
 heat('contHeat', D.cont, -20, 250, v=>Math.round(v),
   r=>line('contLine', r.name+'（'+r.cat+'）日度最大偏离 bp', D.days, r.vals, 0));
 // 信用利差视图数据(7类含华发系)
