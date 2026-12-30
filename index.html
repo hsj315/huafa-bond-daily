@@ -176,15 +176,15 @@ function initSpread(){
     const ch=echarts.init(sprEl);
     ch.setOption({
       tooltip:{formatter:p=>{const r=rows[p.value[1]];if(!r)return '';
-        if(p.seriesIndex===1)return r.name+' 较10-23: '+(p.value[2]>=0?'+':'')+p.value[2]+'bp';
-        return r.name+' '+SD[p.value[0]]+': '+p.value[2]+'bp';}},
+        if(p.seriesIndex===1)return r.name+' 较10-23: '+(p.value[2]>=0?'+':'')+Number(p.value[2]).toFixed(1)+'bp';
+        return r.name+' '+SD[p.value[0]]+': '+Number(p.value[2]).toFixed(1)+'bp';}},
       grid:{left:230,right:60,top:36,bottom:60},
       xAxis:{type:'category',data:SD.concat(['较10-23']),position:'top',axisTick:{show:false},axisLine:{show:false},axisLabel:{fontSize:12,fontWeight:'bold',margin:8}},
       yAxis:{type:'category',data:rows.map(r=>r.name),inverse:true,axisTick:{show:false},axisLine:{show:false},
         axisLabel:{fontSize:11,formatter:(val,idx)=>rows[idx]&&rows[idx].isCat?'{b|'+val+'}':val,rich:{b:{fontWeight:'bold',fontSize:12}}}},
       visualMap:{min:0,max:250,calculable:true,orient:'vertical',right:0,top:'center',inRange:{color:C_RED},textStyle:{fontSize:10},seriesIndex:0},
-      series:[{type:'heatmap',data:data,label:{show:true,fontSize:9,formatter:p=>p.value[2]},emphasis:{itemStyle:{borderColor:'#333',borderWidth:1}}},
-        {type:'scatter',symbolSize:0,data:ddata,label:{show:true,fontSize:9,fontWeight:'bold',formatter:p=>(p.value[2]>=0?'+':'')+p.value[2]}}]
+      series:[{type:'heatmap',data:data,label:{show:true,fontSize:9,formatter:p=>Math.round(p.value[2])},emphasis:{itemStyle:{borderColor:'#333',borderWidth:1}}},
+        {type:'scatter',symbolSize:0,data:ddata,label:{show:true,fontSize:9,fontWeight:'bold',formatter:p=>(p.value[2]>=0?'+':'')+Math.round(p.value[2])}}]
     });
     ch.on('click',p=>{const r=rows[p.value[1]];if(r&&!r.isCat)line('contLine',r.name+' 信用利差（减国开）bp',SD,r.vals,1);});
     document.getElementById('sprMobile').style.display='none';
@@ -196,10 +196,10 @@ function initSpread(){
     D.spread_cats.forEach(c=>{
       html+='<div class="mcat">【'+c.cat+'】</div>'+lab;
       c.rows.slice().sort((a,b)=>(b.vals[b.vals.length-1]||-1)-(a.vals[a.vals.length-1]||-1)).forEach(r=>{
-        const cells=r.vals.map(v=>v===null?'<div class="mc" style="background:#fafafa;color:#ddd">--</div>':'<div class="mc" style="background:'+colorOf(v,0,250,C_RED)+'">'+v+'</div>').join('');
+        const cells=r.vals.map(v=>v===null?'<div class="mc" style="background:#fafafa;color:#ddd">--</div>':'<div class="mc" style="background:'+colorOf(v,0,250,C_RED)+'">'+Math.round(v)+'</div>').join('');
         const dv=r.vals[r.vals.length-1]-r.vals[0];
-        const dtxt=' <span style="color:'+(dv>=0?'#c0392b':'#1e8449')+'">较10-23 '+(dv>=0?'+':'')+dv+'</span>';
-        html+='<div class="mcard" data-i="'+SPALL.findIndex(a=>a.name===r.name)+'"><div class="mhead"><span>'+r.name+'</span><span class="mtoday">'+r.vals[r.vals.length-1]+'bp'+dtxt+'</span></div><div class="mstrip">'+cells+'</div></div>';
+        const dtxt=' <span style="color:'+(dv>=0?'#c0392b':'#1e8449')+'">较10-23 '+(dv>=0?'+':'')+dv.toFixed(1)+'</span>';
+        html+='<div class="mcard" data-i="'+SPALL.findIndex(a=>a.name===r.name)+'"><div class="mhead"><span>'+r.name+'</span><span class="mtoday">'+Number(r.vals[r.vals.length-1]).toFixed(1)+'bp'+dtxt+'</span></div><div class="mstrip">'+cells+'</div></div>';
       });
     });
     mount.innerHTML=html;
